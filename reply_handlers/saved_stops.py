@@ -5,7 +5,7 @@ from telegram.error import BadRequest
 from telegram.ext import ContextTypes
 
 from bot_app_state import get_app_state
-from bus_service.bus_stops import GetStopInfo
+from bus_service.bus_stops import BusStopUtility
 from utils.bot_utils import get_chat_id
 from utils.constants import SETTINGS_ACTIONS
 from utils.custom_typings import BusStop
@@ -35,7 +35,7 @@ async def list_saved_stops(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     saved_stops = await app_state.user_data_adapter.get_saved_stops(chat_id)
     stops: list[BusStop] = [
         stop
-        for stop in map(app_state.bus_service.get_stop_info, saved_stops)
+        for stop in map(app_state.bus_stop_utility.get_stop_info, saved_stops)
         if stop is not None
     ]
     # TODO: indicate when a saved stop is no longer present
@@ -81,7 +81,7 @@ async def save_stop(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         return  # unreachable, pacifying type checker
     stop_id = m.group(1)
 
-    stop_info = app_state.bus_service.get_stop_info(stop_id)
+    stop_info = app_state.bus_stop_utility.get_stop_info(stop_id)
     if stop_info is None:
         await update.message.reply_text("Unable to save unknown bus stop code")
         return
@@ -95,7 +95,7 @@ async def save_stop(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 
 def _make_saved_stops_list(
-    get_stop_info: GetStopInfo,
+    bus_stop_utility: BusStopUtility,
     saved_stops: list[str],
     settings_action: SETTINGS_ACTIONS,
 ) -> list[list[InlineKeyboardButton]]:
@@ -104,7 +104,7 @@ def _make_saved_stops_list(
     """
     buttons: list[list[InlineKeyboardButton]] = []
     for stop in saved_stops:
-        stop_info = get_stop_info(stop)
+        stop_info = bus_stop_utility.get_stop_info(stop)
         if stop_info is not None:
             button = InlineKeyboardButton(
                 f"{stop_info['BusStopCode']} | {stop_info['Description']}",
@@ -137,7 +137,7 @@ async def remove_flow_handler(
     else:
         text = "List is empty."
     callback_buttons = _make_saved_stops_list(
-        app_state.bus_service.get_stop_info,
+        app_state.bus_stop_utility,
         saved_stops,
         SETTINGS_ACTIONS.REMOVE,
     ) + [BACK_TO_SETTINGS_BUTTON]
@@ -188,7 +188,7 @@ async def reorder_flow_handler(
     saved_stops = await app_state.user_data_adapter.get_saved_stops(chat_id)
     text = "Select a stop to reorder from the list below:"
     callback_buttons = _make_saved_stops_list(
-        app_state.bus_service.get_stop_info,
+        app_state.bus_stop_utility,
         saved_stops,
         SETTINGS_ACTIONS.REORDER_SELECT,
     ) + [BACK_TO_SETTINGS_BUTTON]
@@ -220,7 +220,7 @@ def _make_reorder_keyboard(stop_id: str, position: int) -> InlineKeyboardMarkup:
 
 
 def _get_reorder_list_message(
-    get_stop_info: GetStopInfo, saved_stops: list[str], selected_pos: int
+    bus_stop_utility: BusStopUtility, saved_stops: list[str], selected_pos: int
 ) -> str:
     """
     Displays the order of the current list of saved stops
@@ -228,7 +228,7 @@ def _get_reorder_list_message(
     Uses 1 based indexing
     """
     msg = ""
-    stop_info_iter = map(get_stop_info, saved_stops)
+    stop_info_iter = map(bus_stop_utility.get_stop_info, saved_stops)
     for idx, stop_info in enumerate(stop_info_iter):
         if stop_info is not None:
             marker = "➡️ " if idx == selected_pos else ""
@@ -258,9 +258,7 @@ async def reorder_select_handler(
     saved_stops = await app_state.user_data_adapter.get_saved_stops(chat_id)
     try:
         idx = saved_stops.index(selected_stop_id)
-        text = _get_reorder_list_message(
-            app_state.bus_service.get_stop_info, saved_stops, idx
-        )
+        text = _get_reorder_list_message(app_state.bus_stop_utility, saved_stops, idx)
         reply_markup = _make_reorder_keyboard(selected_stop_id, idx)
         await query.answer()
         await query.edit_message_text(text, reply_markup=reply_markup)

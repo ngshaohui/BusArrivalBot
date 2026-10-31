@@ -14,7 +14,7 @@ from telegram.ext import (
 )
 
 from bot_app_state import AppState, get_app_state, register_app_state
-from bus_service.adapter import BusServiceAdapter
+from bus_service.bus_route import BusRouteUtility
 from bus_service.bus_stops import BusStopUtility
 from reply_handlers.bus_arrival import REGEX_STOP_CODE, bus_stop_handler
 from reply_handlers.bus_route import route_direction_handler
@@ -105,14 +105,15 @@ def fetch_stops_and_routes(
 
 
 def refresh_api_data(
-    bus_service_adapter: BusServiceAdapter, bus_stop_utility: BusStopUtility
+    bus_stop_utility: BusStopUtility,
+    bus_route_utility: BusRouteUtility,
 ):
     """refreshes the service integrator"""
 
     def refresh() -> None:
         stops, routes = fetch_stops_and_routes(development_mode=DEVELOPMENT_MODE)
         bus_stop_utility.create(stops)
-        bus_service_adapter.refresh(stops, routes)
+        bus_route_utility.create(routes)
 
     return refresh
 
@@ -121,14 +122,14 @@ async def post_init(application: Application) -> None:
     # Init application state
     storage_utility = await StorageUtility.create(in_memory=DEVELOPMENT_MODE)
     stops, routes = fetch_stops_and_routes(development_mode=DEVELOPMENT_MODE)
-    bus_service_adapter = BusServiceAdapter(stops, routes)
     bus_stop_utility = BusStopUtility(stops)
+    bus_route_utility = BusRouteUtility(routes, bus_stop_utility)
     user_data_adapter = UserDataAdapter(storage_utility)
 
     # Fetch new data once a week on Sundays
     scheduler = BackgroundScheduler()
     scheduler.add_job(
-        refresh_api_data(bus_service_adapter, bus_stop_utility),
+        refresh_api_data(bus_stop_utility, bus_route_utility),
         trigger="cron",
         hour=4,
         minute=0,
@@ -137,7 +138,10 @@ async def post_init(application: Application) -> None:
     register_app_state(
         application,
         AppState(
-            bus_service_adapter, bus_stop_utility, user_data_adapter, storage_utility
+            bus_stop_utility,
+            bus_route_utility,
+            user_data_adapter,
+            storage_utility,
         ),
     )
 

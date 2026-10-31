@@ -63,7 +63,7 @@ async def route_direction_handler(
 
     # craft message
     app_state = get_app_state(context.application)
-    route_info = app_state.bus_service.get_route_stops(bus_number, direction)
+    route_info = app_state.bus_route_utility.get_route_stops(bus_number, direction)
 
     reply_markup: InlineKeyboardMarkup | None = None
     if route_info is None:

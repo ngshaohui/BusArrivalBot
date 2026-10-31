@@ -49,7 +49,7 @@ async def bus_stop_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     # craft message
     reply_msg = ""
     app_state = get_app_state(context.application)
-    stop_info = app_state.bus_service.get_stop_info(stop_id)
+    stop_info = app_state.bus_stop_utility.get_stop_info(stop_id)
     if stop_info is None:
         reply_msg = "Unknown bus stop code"
     (busses, user_settings) = await asyncio.gather(
