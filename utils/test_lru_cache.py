@@ -90,3 +90,14 @@ def test_parametrized_ttl(ttl):
         cache.set("a", "value")
         frozen_datetime.tick(ttl + 1)
         assert cache.get("a") is None
+
+
+def test_get_does_not_extend_expiry():
+    with freeze_time() as frozen_datetime:
+        cache = LRUCache(ttl=20, item_limit=5)
+        cache.set("a", 1)
+        for _ in range(5):
+            frozen_datetime.tick(10)
+            cache.get("a")
+        frozen_datetime.tick(10)
+        assert cache.get("a") is None

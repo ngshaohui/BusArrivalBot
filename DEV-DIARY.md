@@ -589,3 +589,13 @@ At 5210 bus stops, the performance gains are quite negligible and network latenc
 Even so, this dataset has given a good and concise context for reasoning about using different data structures and a good reminder **not** to over optimise too early on before a real bottleneck has been identified.
 
 But I still feel that it's a good opportunity to take the switch out implmentations anyway as it's a good opportunity to compare how the different DS are more readable or easier to write, or even how robust the code is to swap things out.
+
+## Stale bus timings
+
+So it turns out that having TTL time extension by default on a LRU cache for bus arrival timings was a terrible idea since we do actually want the cache to expire and fetch the updated values.
+
+The current LRU cache would extend the item's TTL on `touch`, eventually giving the users stale bus timings.
+
+It also makes sense to change the TTL attribute to be optional, so it defaults to no expiry (which in the first place better fits the use case of the UserSettings caching).
+
+If the need arises, there can be a `get_and_extend` method in the future to extend the TTL expiry, but there's no such use case for the moment.

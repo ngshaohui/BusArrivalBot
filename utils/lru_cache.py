@@ -21,13 +21,6 @@ class LRUCache[T]:
     def _is_expired(self, item: CacheItem[T]) -> bool:
         return int(time.time()) > item.expiry
 
-    def _touch(self, key: Hashable) -> None:
-        "re-insert key to update insertion order"
-        item = self.item_cache.get(key, None)
-        if item is not None:
-            self.item_cache[key] = CacheItem(item.value, int(time.time()) + self.ttl)
-            self.item_cache.move_to_end(key)
-
     def get(self, key: Hashable) -> T | None:
         item = self.item_cache.get(key, None)
         if item is None:
@@ -35,7 +28,7 @@ class LRUCache[T]:
         if self._is_expired(item):
             del self.item_cache[key]
             return None
-        self._touch(key)
+        self.item_cache.move_to_end(key)  # touch, update order
         return item.value
 
     def set(self, key: Hashable, value: T) -> None:
