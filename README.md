@@ -120,14 +120,23 @@ docker run --name bus-arrival-bot --rm bus-arrival-bot:0.3.1
 - [x] [Precommit hooks](https://docs.astral.sh/uv/guides/integration/pre-commit/)
 - [x] CI/CD
 
+### Milestone 9
+
+- [x] [Feature] Paginate search query
+- [~] [Feature] View bus arrival order
+- [~] [Chore] Refactor composed pure DI functions to classes (bus route and bus stop adapters)
+- [~] [Chore] Convert unit_tests to pytest, use fixtures
+
 ### Work
 
 - [Chore] Fix comments
+- [Feature] WebApp based settings
 - [Feature] DB backup mechanism
-- [Feature] Paginate search query
 - [Feature] Compare common stops
+- [Optimization] Benchmark sort vs min-heap for bus arrival sequence
 - [Optimization] Reduce size of Dockerfile (currently 299.53 MB)
   - Can use `docker history <IMAGE_NAME>` to check which command adds how much size
+  - Update the github action to record the size within the release
 
 ## Bot commands
 
