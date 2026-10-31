@@ -15,10 +15,12 @@ class CacheItem[T](NamedTuple):
 @dataclass(frozen=True, slots=True)
 class LRUCache[T]:
     item_cache: OrderedDict[Hashable, CacheItem[T]] = field(default_factory=OrderedDict)
-    ttl: int = 20  # time in seconds
+    ttl: int | None = None  # time in seconds
     item_limit: int = 100
 
     def _is_expired(self, item: CacheItem[T]) -> bool:
+        if self.ttl is None:
+            return False
         return int(time.time()) > item.expiry
 
     def get(self, key: Hashable) -> T | None:
@@ -41,4 +43,6 @@ class LRUCache[T]:
             self.item_cache.popitem(last=False)
 
         # add item to cache
-        self.item_cache[key] = CacheItem(value, int(time.time()) + self.ttl)
+        self.item_cache[key] = CacheItem(
+            value, int(time.time()) + self.ttl if self.ttl is not None else 0
+        )
