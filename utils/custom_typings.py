@@ -6,10 +6,11 @@ type TimestampISO8601 = str  # "2024-11-26T22:04:48+08:00"
 
 class BusRoute(TypedDict):
     ServiceNo: str
+    Operator: str
     Direction: int
     StopSequence: int
     BusStopCode: str
-    Distance: int
+    Distance: float
     WD_FirstBus: str
     WD_LastBus: str
     SAT_FirstBus: str
