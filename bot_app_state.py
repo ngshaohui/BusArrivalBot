@@ -10,7 +10,7 @@ from user_data.adapter import UserDataAdapter
 STATE_KEY = "appstate"
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class AppState:
     bus_stop_utility: BusStopUtility
     bus_route_utility: BusRouteUtility

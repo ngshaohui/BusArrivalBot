@@ -12,7 +12,7 @@ class CacheItem[T](NamedTuple):
     expiry: int
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class LRUCache[T]:
     item_cache: OrderedDict[Hashable, CacheItem[T]] = field(default_factory=OrderedDict)
     ttl: int = 20  # time in seconds

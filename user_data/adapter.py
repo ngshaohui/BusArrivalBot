@@ -29,7 +29,7 @@ class StripedLock:
         return self._locks[chat_id % 100]
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class UserDataAdapter:
     storage_adapter: StorageUtility
     _user_data_cache: LRUCache[UserData | _UserDoesNotExist] = field(
