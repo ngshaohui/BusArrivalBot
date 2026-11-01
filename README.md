@@ -74,8 +74,8 @@ uv run pytest
 ## Building and running with Docker
 
 ```bash
-docker build --rm -f Dockerfile -t bus-arrival-bot:0.3.1 .
-docker run --name bus-arrival-bot --rm bus-arrival-bot:0.3.1
+docker build --rm -f Dockerfile -t bus-arrival-bot:0.4.0 .
+docker run --name bus-arrival-bot --rm bus-arrival-bot:0.4.0
 ```
 
 ## Milestones
@@ -123,9 +123,9 @@ docker run --name bus-arrival-bot --rm bus-arrival-bot:0.3.1
 ### Milestone 9
 
 - [x] [Feature] Paginate search query
-- [~] [Feature] View bus arrival order
-- [~] [Chore] Refactor composed pure DI functions to classes (bus route and bus stop adapters)
-- [~] [Chore] Convert unit_tests to pytest, use fixtures
+- [x] [Feature] View bus arrival order
+- [x] [Chore] Refactor composed pure DI functions to classes (bus route and bus stop adapters)
+- [x] [Chore] Convert unit_tests to pytest, use fixtures
 
 ### Work
 
@@ -134,7 +134,7 @@ docker run --name bus-arrival-bot --rm bus-arrival-bot:0.3.1
 - [Feature] DB backup mechanism
 - [Feature] Compare common stops
 - [Optimization] Benchmark sort vs min-heap for bus arrival sequence
-- [Optimization] Reduce size of Dockerfile (currently 299.53 MB)
+- [Optimization] Reduce size of Dockerfile (currently around 300 MB)
   - Can use `docker history <IMAGE_NAME>` to check which command adds how much size
   - Update the github action to record the size within the release
 
