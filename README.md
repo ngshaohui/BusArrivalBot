@@ -74,8 +74,25 @@ uv run pytest
 ## Building and running with Docker
 
 ```bash
-docker build --rm -f Dockerfile -t bus-arrival-bot:0.4.0 .
-docker run --name bus-arrival-bot --rm bus-arrival-bot:0.4.0
+docker build --rm -f Dockerfile -t bus-arrival-bot:X.Y.Z .
+docker run --name bus-arrival-bot --rm bus-arrival-bot:X.Y.Z
+```
+
+## Preparing release
+
+1. Bump the version on `pyproject.toml` and `uv.lock` file
+
+```bash
+uv version X.Y.Z
+```
+
+2. Update version number in `utils/constants.py`
+
+3. Tag commit with version
+
+```bash
+git tag vX.Y.Z
+git push origin vX.Y.Z
 ```
 
 ## Milestones
