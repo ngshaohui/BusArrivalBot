@@ -629,3 +629,34 @@ PYTHONPATH=src uv run python src/scripts/fetch_stops.py
 ```
 
 Can consider adding `poethepoet` in the future for `package.json` style run scripts with the path preconfigured.
+
+## Keeping version number in sync
+
+As the app currently is, it maintains 2 version numbers in (1) `pyproject.toml` and `constants.py` which used to go out of sync every now and then (even more so when the version number was maintained within the docs before using `X.Y.Z` as a placeholder).
+
+There are 2 ways to obtain the version number from `pyproject.toml`
+
+```py
+import importlib.metadata
+
+importlib.metadata.version("BusArrivalBot")
+```
+
+But this requires the app to be installable, which seems inappropriate for such an app.
+
+The alternative is to use `tomllib` to read from `pyproject.toml`
+
+```py
+import tomllib
+
+
+def _get_app_version():
+    "get app version defined in pyproject.toml"
+    with open("pyproject.toml", "rb") as f:
+        return tomllib.load(f)["project"]["version"]
+
+
+APP_VERSION = _get_app_version()
+```
+
+The function should only be run once and its results cached across different modules importing `constants.py`
