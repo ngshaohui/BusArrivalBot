@@ -599,3 +599,33 @@ The current LRU cache would extend the item's TTL on `touch`, eventually giving 
 It also makes sense to change the TTL attribute to be optional, so it defaults to no expiry (which in the first place better fits the use case of the UserSettings caching).
 
 If the need arises, there can be a `get_and_extend` method in the future to extend the TTL expiry, but there's no such use case for the moment.
+
+## Resolving scripts under src directory
+
+When refactoring the project files to be under the `src` directory, I had inadvertently broken the scripts
+
+```bash
+uv run python -m src.scripts.fetch_stops
+# ModuleNotFoundError: No module named 'utils'
+```
+
+It was working previously as when using the `-m`, the current directory will be added to the start of `sys.path` and the instructions were run from project root.
+
+https://docs.python.org/3/using/cmdline.html#cmdoption-m
+https://docs.python.org/3/library/sys.html#sys.path
+
+After moving the modules within the `src` directory, the import path is not able to be resolved if the `sys.path` remained on the project root but the import path doesn't start from `src`
+
+```py
+# src/scripts/fetch_routes.py
+from utils.checksum import get_dict_list_checksum
+# unable to resolve from root since it's not src.utils.checksum
+```
+
+As it turns out, the solution is to manually specify the `PYTHONPATH` to allow the import to resolve.
+
+```bash
+PYTHONPATH=src uv run python src/scripts/fetch_stops.py
+```
+
+Can consider adding `poethepoet` in the future for `package.json` style run scripts with the path preconfigured.

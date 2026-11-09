@@ -19,7 +19,7 @@ You will need a bot token from `@BotFather` to host your own instance of the bot
 ### Init database
 
 ```shell
-uv run storage/initialize.py
+uv run src/storage/initialize.py
 ```
 
 ### Setup
@@ -36,7 +36,7 @@ uv run pre-commit install
 Run an instance of the bot
 
 ```shell
-uv run bot.py
+uv run src/bot.py
 ```
 
 ### Development mode
@@ -47,8 +47,9 @@ When developing locally
 
 ```bash
 # commands to be run from the project root
-uv run python -m scripts.fetch_stops
-uv run python -m scripts.fetch_routes
+uv run python -m src.scripts.fetch_stops
+PYTHONPATH=src uv run python scripts/fetch_stops.py
+PYTHONPATH=src uv run python scripts/fetch_routes.py
 ```
 
 2. Set `DEVELOPMENT_MODE=True` in the `.env` file.
@@ -75,7 +76,8 @@ uv run pytest
 
 ```bash
 docker build --rm -f Dockerfile -t bus-arrival-bot:X.Y.Z .
-docker run --name bus-arrival-bot --rm bus-arrival-bot:X.Y.Z
+# remember to set DEVELOPMENT_MODE to False
+docker run --name bus-arrival-bot --env-file .env --rm bus-arrival-bot:X.Y.Z
 ```
 
 ## Preparing release
@@ -144,6 +146,12 @@ git push origin vX.Y.Z
 - [x] [Chore] Refactor composed pure DI functions to classes (bus route and bus stop adapters)
 - [x] [Chore] Convert unit_tests to pytest, use fixtures
 
+### Milestone 10
+
+- [x] [Chore] Put modules within `src` directory
+- [ ] [Chore] Handle scenario where stored settings are no longer relevant
+  - e.g. bus stop id has been deprecated
+
 ### Work
 
 - [Chore] Fix comments
@@ -152,8 +160,6 @@ git push origin vX.Y.Z
 - [Feature] Compare common stops
 - [Optimization] Benchmark sort vs min-heap for bus arrival sequence
 - [Optimization] Reduce size of Dockerfile (currently around 300 MB)
-  - Can use `docker history <IMAGE_NAME>` to check which command adds how much size
-  - Update the github action to record the size within the release
 
 ## Bot commands
 

@@ -15,7 +15,9 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --no-dev --locked --no-editable
 
 # Copy the project into the intermediate image
-ADD . /app
+ADD src /app/src
+ADD pyproject.toml /app/pyproject.toml
+ADD uv.lock /app/uv.lock
 
 # Sync the project
 RUN --mount=type=cache,target=/root/.cache/uv \
@@ -23,13 +25,18 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 FROM python:3.13-slim
 
+RUN useradd --system --user-group app
+
 # Copy the environment, but not the source code
 COPY --from=builder --chown=app:app /app/ /app/
 
 ENV PATH="/app/.venv/bin:$PATH"
 ENV VIRTUAL_ENV="/app/.venv"
 
-# Initialize DB
-RUN python /app/storage/initialize.py
+WORKDIR /app
+USER app
 
-CMD ["python", "/app/bot.py"]
+# Initialize DB
+RUN python /app/src/storage/initialize.py
+
+CMD ["python", "/app/src/bot.py"]
