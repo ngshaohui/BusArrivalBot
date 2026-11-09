@@ -82,15 +82,13 @@ docker run --name bus-arrival-bot --env-file .env --rm bus-arrival-bot:X.Y.Z
 
 ## Preparing release
 
-1. Bump the version on `pyproject.toml` and `uv.lock` file
+1. Bump the version on `pyproject.toml` (and `uv.lock`)
 
 ```bash
 uv version X.Y.Z
 ```
 
-2. Update version number in `utils/constants.py`
-
-3. Tag commit with version
+2. Tag commit with version
 
 ```bash
 git tag vX.Y.Z

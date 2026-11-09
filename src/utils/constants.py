@@ -1,6 +1,14 @@
+import tomllib
 from enum import Enum
 
-APP_VERSION = "0.4.0"
+
+def _get_app_version():
+    "get app version defined in pyproject.toml"
+    with open("pyproject.toml", "rb") as f:
+        return tomllib.load(f)["project"]["version"]
+
+
+APP_VERSION = _get_app_version()
 
 
 class SETTINGS_ACTIONS(Enum):
