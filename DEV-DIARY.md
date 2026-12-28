@@ -660,3 +660,11 @@ APP_VERSION = _get_app_version()
 ```
 
 The function should only be run once and its results cached across different modules importing `constants.py`
+
+## Taking another look at the Dockerfile
+
+After having to teach how Docker works, I came back to look at this Dockerfile and realised that it was attempting to install dependencies before copying it.
+
+That `uv sync` step came before the dependencies were even copied, with another subsequent `uv sync` step below correctly resolving it.
+
+The python source files were being copied into the builder even though it would have sufficed with just the `pyproject.toml` and `uv.lock` files.

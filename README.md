@@ -75,9 +75,9 @@ uv run pytest
 ## Building and running with Docker
 
 ```bash
-docker build --rm -f Dockerfile -t bus-arrival-bot:X.Y.Z .
+sudo docker build --rm -f Dockerfile -t bus-arrival-bot:X.Y.Z .
 # remember to set DEVELOPMENT_MODE to False
-docker run --name bus-arrival-bot --env-file .env --rm bus-arrival-bot:X.Y.Z
+sudo docker run --name bus-arrival-bot --env-file .env --rm bus-arrival-bot:X.Y.Z
 ```
 
 ## Preparing release
